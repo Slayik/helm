@@ -1,0 +1,48 @@
+apiVersion: v1
+entries:
+  my-helmchart:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-03-09T20:45:38.241812821Z"
+    dependencies:
+    - name: openresty
+      repository: file://charts/openresty
+      version: 0.1.0
+    - name: nginx
+      repository: file://charts/nginx
+      version: 0.1.0
+    description: Helm chart для OpenResty + Nginx
+    digest: ab8c8d960d8d43b4c32676e5437294db8a5d4b3038622ed96901de3c24be2de6
+    home: https://github.com/MrYik
+    maintainers:
+    - email: Mr.yik@mr.yik
+      name: MR Yik
+      url: https://www.mr.yik
+    name: my-helmchart
+    type: application
+    urls:
+    - https://raw.githubusercontent.com/my-helmchart-0.1.0.tgz
+    version: 0.1.0
+  nginx:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-03-09T20:45:38.242219429Z"
+    description: A Helm chart for nginx
+    digest: 00da19c003e85353fa9f62c46ebbc6f1f448bad71e1491c6db262bb996885184
+    name: nginx
+    type: application
+    urls:
+    - https://raw.githubusercontent.com/charts/nginx-0.1.0.tgz
+    version: 0.1.0
+  openresty:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-03-09T20:45:38.242460774Z"
+    description: Subchart for OpenResty component
+    digest: e17dc5764ded3543563578a8202e54e6cf8d022057eb60500295600f8d2fae6e
+    name: openresty
+    type: application
+    urls:
+    - https://raw.githubusercontent.com/charts/openresty-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-03-09T20:45:38.23599543Z"
