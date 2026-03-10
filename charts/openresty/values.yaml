@@ -1,0 +1,64 @@
+# =============================================================================
+# === Настройки приложения OpenResty ===
+# =============================================================================
+# Авто-перезагрузка подов при изменении ConfigMap (требует reloader)
+reloader: false
+  
+# Количество реплик (подов) для деплоймента
+replicaCount: 2
+  
+# Сколько старых версий хранить для отката (helm rollback)
+revisionHistoryLimit: 3
+  
+# Аннотации для подов (например, для Prometheus)
+# podAnnotations:
+# prometheus.io/scrape: "true"
+# prometheus.io/port: "80"
+podAnnotations: {}
+  
+# Секреты для доступа к приватным реестрам образов
+imagePullSecrets: []
+  
+# Настройки образа контейнера
+image:
+  repository: openresty/openresty  # Репозиторий образа
+  tag: "centos-rpm"                 # Тег образа (версия)
+  pullPolicy: IfNotPresent          # Когда скачивать образ: IfNotPresent / Always / Never
+  
+# Проверки здоровья (probes)
+probe:
+# Проверка готовности: убрает под из балансировки, если не отвечает
+  readinessProbe:
+    httpGet:
+      path: /           # Путь для проверки
+      port: http        # Имя порта (должно совпадать с container.ports.name)
+    # initialDelaySeconds: 5    # Ждать перед первой проверкой
+    # periodSeconds: 15         # Интервал между проверками
+    # Проверка жизнеспособности: перезапускает под, если завис
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+    # initialDelaySeconds: 5
+    # periodSeconds: 15
+    # timeoutSeconds: 5
+  
+  # Лимиты ресурсов для контейнера
+  # Раскомментируйте и настройте под вашу нагрузку:
+  # resources:
+  #   limits:
+  #     cpu: "0.2"
+  #     memory: "400Mi"
+  #   requests:
+  #     cpu: "0.1"
+  #     memory: "200Mi"
+resources: {}
+  
+  # Настройки Kubernetes Service
+service:
+  type: ClusterIP           # Тип сервиса: ClusterIP / NodePort / LoadBalancer
+  port: 80                  # Порт сервиса (внутри кластера)
+  nodePort: ""              # Фиксированный порт на ноде (только если type: NodePort)
+  name: ""                  # Имя порта (пусто = авто-генерация)
+serviceAccount:
+  create: false    

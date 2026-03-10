@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  # Используем хелпер для имени, чтобы оно было уникальным
+  name: {{ include "my-helmchart.fullname" . }}-html
+  labels:
+    {{- include "my-helmchart.labels" . | nindent 4 }}
+data:
+{{- range $file, $value :=  .Values.html }}
+  {{ $file }}.html: |
+{{ $value | indent 4 }}
+{{- end }}

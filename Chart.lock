@@ -1,0 +1,9 @@
+dependencies:
+- name: openresty
+  repository: file://charts/openresty
+  version: 0.1.0
+- name: nginx
+  repository: file://charts/nginx
+  version: 0.1.0
+digest: sha256:ba07509283fe546e3d2cb84139f03cd1354abd63366aaffe0a5c4f3eed9dbe83
+generated: "2026-03-09T17:49:30.969862219Z"

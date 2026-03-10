@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  # Важно: проверь, что в _helpers.tpl действительно есть "openresty-art.fullname"
+  name: {{ include "my-helmchart.fullname" . }}-conf
+  labels:
+    {{- include "my-helmchart.labels" . | nindent 4 }}
+data:
+  default.conf: |-
+{{ .Values.conf.defaultConf | indent 4 }}

@@ -1,0 +1,97 @@
+# === Глобальные настройки чарта ===
+# Переопределить имя чарта в метках (оставьте пустым, чтобы использовать имя из Chart.yaml)
+nameOverride: ""
+# Полностью переопределить имя ресурсов (оставьте пустым для авто-генерации)
+fullnameOverride: ""
+
+
+
+
+
+# =============================================================================
+# === Настройки Ingress (внешний доступ) ===
+# =============================================================================
+ingress:
+  enabled: false                          # Включить ли создание Ingress ресурса
+  className: ""                           # Имя Ingress Controller (например, "nginx")
+  annotations: {}                         # Дополнительные аннотации
+  # Пример аннотаций для cert-manager:
+  # annotations:
+  #   certmanager.k8s.io/cluster-issuer: letsencrypt-prod
+  
+  # Список хостов и путей для маршрутизации
+  hosts:
+    - host: chart-example.local           # Доменное имя
+      paths:
+        - path: /                         # Путь для маршрутизации
+          pathType: ImplementationSpecific  # Prefix / Exact / ImplementationSpecific
+  
+  # Настройки TLS/SSL
+  # Пример:
+  # tls:
+  #   - secretName: my-tls-secret
+  #     hosts:
+  #       - chart-example.local
+  tls: {}
+
+# =============================================================================
+# === Конфигурационные файлы (ConfigMap) — Вариант 2 (через values) ===
+# =============================================================================
+
+# Конфигурация веб-сервера (default.conf для OpenResty/Nginx)
+# Подставляется в ConfigMap через шаблон
+conf:
+  defaultConf: |-
+    server {
+        listen       80;  # Для OpenResty
+        listen       81;  # Для Nginx
+        server_name  localhost;
+
+        location / {
+            root   /tmp/html;
+            index  index.html index.htm;
+        }
+
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   /tmp/html;
+        }
+    }
+
+# HTML-файлы для статики
+# Ключ (index, 50x) становится именем файла: index.html, 50x.html
+html:
+  # Главная страница
+  index: |-
+    <html>
+      <head>
+        <title>Тестовая страница</title>
+        <meta charset="UTF-8">
+      </head>
+      <body>
+        <h1>Тестовая страница</h1>
+      </body>
+    </html>
+  
+  # Страница ошибки
+  50x: |-
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+    <meta content="utf-8" http-equiv="encoding">
+    <title>Error</title>
+    <style>
+        body {
+            width: 35em;
+            margin: 0 auto;
+            font-family: Tahoma, Verdana, Arial, sans-serif;
+        }
+    </style>
+    </head>
+    <body>
+    <h1>An error occurred.</h1>
+    <p>Sorry, the page you are looking for is currently unavailable.<br/>
+    Please try again later.</p>
+    </body>
+    </html>

@@ -1,0 +1,45 @@
+nameOverride: "MR-YIK"
+nginx:
+  reloader: false
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "/metrics"
+    prometheus.io/port: "81"
+  probe:
+    readinessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 4
+      periodSeconds: 11
+    livenessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 4
+      periodSeconds: 11
+      timeoutSeconds: 5
+    readinessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 4
+      periodSeconds: 11
+    livenessProbe:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 4
+      periodSeconds: 11
+      timeoutSeconds: 4
+  resources:
+    limits:
+      cpu: "0.27"
+      memory: "444Mi"
+    requests:
+      cpu: "0.2"
+      memory: "222M"
+  service:
+    type: NodePort
+    nodePort: 31001
+    name: proxy2

@@ -1,0 +1,59 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: {{ include "openresty.fullname" . }}-openresty
+  labels:
+    {{- include "openresty.labels" . | nindent 4 }}
+  {{- if .Values.reloader }}
+  annotations:
+    reloader.stakater.com/auto: "true"
+    configmap.reloader.stakater.com/reload: {{ include "openresty.fullname" . }}-conf,{{ include "openresty.fullname" . }}-html
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{ include "openresty.selectorLabels" . | nindent 6 }}
+      k8s-app: openresty
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{ include "openresty.selectorLabels" . | nindent 8 }}
+        k8s-app: openresty
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}-openresty
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 14 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default "centos-rpm" }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 80
+              name: http
+          {{- with .Values.probe }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
+          volumeMounts:
+            - name: html
+              mountPath: /tmp/html
+            - name: config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: html
+          configMap:
+            name: {{ .Release.Name }}-my-helmchart-html
+        - name: config
+          configMap:
+            name: {{ .Release.Name }}-my-helmchart-conf

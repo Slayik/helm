@@ -1,0 +1,39 @@
+# =============================================================================
+# === Настройки приложения Nginx ===
+# =============================================================================
+
+reloader: false
+replicaCount: 1
+revisionHistoryLimit: 3
+podAnnotations: {}
+imagePullSecrets: []
+  
+# Настройки образа для Nginx
+image:
+  repository: nginx
+  tag: "1.25-alpine"        # Легкий образ на Alpine Linux
+  pullPolicy: IfNotPresent
+  
+# Проверки здоровья 
+probe:
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+  
+# Настройки сервиса для Nginx
+service:
+  type: ClusterIP
+  port: 81      # Порт 81, чтобы не конфликтовал с OpenResty (80)
+  nodePort: ""
+  name: ""
+  
+# Ресурсы для Nginx (по умолчанию не ограничены)
+resources: {}
+
+serviceAccount:
+  create: false

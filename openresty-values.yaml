@@ -1,0 +1,51 @@
+---
+openresty:
+  replicaCount: 3
+  reloader: true
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "/metrics"
+    prometheus.io/port: "80helm80"
+  probe:
+    readinessProbe:
+      httpGet:
+        path: /
+        port: http
+      initialDelaySeconds: 5
+      periodSeconds: 15
+    livenessProbe:
+      httpGet:
+        path: /
+        port: http
+      initialDelaySeconds: 5
+      periodSeconds: 15
+      timeoutSeconds: 5
+  resources:
+    limits:
+      cpu: "0.2"
+      memory: "400Mi"
+    requests:
+      cpu: "0.1"
+      memory: "200Mi"
+  service:
+    type: NodePort
+    nodePort: 31002
+    name: proxy
+  image:
+    repository: openresty/openresty
+    tag: "centos-rpm"
+    pullPolicy: IfNotPresent
+  ingress:
+    enabled: true
+    className: "system-ingress"
+    annotations:
+      certmanager.k8s.io/cluster-issuer: monitoring-issuer
+    hosts:
+      - host: application.kryukov.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - application
+        secretName: art-tls

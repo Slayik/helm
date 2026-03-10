@@ -1,0 +1,234 @@
+---
+# Source: my-helmchart/templates/configmap-conf.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  # Важно: проверь, что в _helpers.tpl действительно есть "openresty-art.fullname"
+  name: app-my-helmchart-conf
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  default.conf: |-
+    server {
+        listen       80;
+        server_name  localhost;
+    
+        location / {
+            root   /usr/local/openresty/nginx/html;
+            index  index.html index.htm;
+        }
+    
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   /usr/local/openresty/nginx/html;
+        }
+    }
+---
+# Source: my-helmchart/templates/configmap-html.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  # Используем хелпер для имени, чтобы оно было уникальным
+  name: app-my-helmchart-html
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+data:
+  50x.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
+    <meta content="utf-8" http-equiv="encoding">
+    <title>Error</title>
+    <style>
+        body {
+            width: 35em;
+            margin: 0 auto;
+            font-family: Tahoma, Verdana, Arial, sans-serif;
+        }
+    </style>
+    </head>
+    <body>
+    <h1>An error occurred.</h1>
+    <p>Sorry, the page you are looking for is currently unavailable.<br/>
+    Please try again later.</p>
+    </body>
+    </html>
+  index.html: |
+    <html>
+      <head>
+        <title>Тестовая страница</title>
+        <meta charset="UTF-8">
+      </head>
+      <body>
+        <h1>Тестовая страница</h1>
+      </body>
+    </html>
+---
+# Source: my-helmchart/templates/nginx-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-my-helmchart-nginx-srv
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 81
+      targetPort: 81
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    k8s-app: nginx
+---
+# Source: my-helmchart/templates/openresty-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-my-helmchart-srv
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 80
+  selector:
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+---
+# Source: my-helmchart/templates/deployment.yaml
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: app-my-helmchart-openresty
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      
+      app.kubernetes.io/name: my-helmchart
+      app.kubernetes.io/instance: app
+      k8s-app: openresty
+  template:
+    metadata:
+      labels:
+        
+        app.kubernetes.io/name: my-helmchart
+        app.kubernetes.io/instance: app
+        k8s-app: openresty
+    spec:
+      containers:
+        - name: my-helmchart-openresty
+          image: "openresty/openresty:centos-rpm"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: html
+              mountPath: /usr/local/openresty/nginx/html/
+            - name: config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: html
+          configMap:
+            name: app-my-helmchart-html
+        - name: config
+          configMap:
+            name: app-my-helmchart-conf
+---
+# Source: my-helmchart/templates/deployment2.yaml
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: app-my-helmchart-nginx
+  labels:
+    helm.sh/chart: my-helmchart-0.1.0
+    
+    app.kubernetes.io/name: my-helmchart
+    app.kubernetes.io/instance: app
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm-nginx
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      
+      app.kubernetes.io/name: my-helmchart
+      app.kubernetes.io/instance: app
+      k8s-app: nginx
+  template:
+    metadata:
+      labels:
+        
+        app.kubernetes.io/name: my-helmchart
+        app.kubernetes.io/instance: app
+        k8s-app: nginx
+    spec:
+      containers:
+        - name: app-my-helmchart-nginx
+          image: "nginx:1.25-alpine"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 81
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html/
+            - name: config
+              mountPath: /etc/nginx/conf.d/
+      volumes:
+        - name: html
+          configMap:
+            name: app-my-helmchart-html
+        - name: config
+          configMap:
+            name: app-my-helmchart-conf
